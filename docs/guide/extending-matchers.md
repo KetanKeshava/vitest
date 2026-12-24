@@ -53,6 +53,20 @@ Importing `vitest` makes TypeScript think this is an ES module file, type declar
 
 Extending the `Matchers` interface will add a type to `expect.extend`, `expect().*`, and `expect.*` methods at the same time.
 
+Some matchers don't work as asymmetric matchers. For example, a `toThrow`-like matcher needs a function or a promise with `.rejects`, but inside `toHaveBeenCalledWith(...)` it only receives a value. To make such a matcher available on `expect(...)` only, extend the `Assertion` interface instead of `Matchers`:
+
+```ts
+import 'vitest'
+
+declare module 'vitest' {
+  interface Assertion<R, T> {
+    toThrowCustom: (expected?: string) => R
+  }
+}
+```
+
+Now `expect(fn).toThrowCustom()` and `await expect(promise).rejects.toThrowCustom()` type-check, while `expect.toThrowCustom()` is a type error. Vitest declares its built-in `toThrow` matcher the same way.
+
 ::: warning
 Don't forget to include the ambient declaration file in your `tsconfig.json`.
 :::
